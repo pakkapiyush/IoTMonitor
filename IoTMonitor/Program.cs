@@ -1,1 +1,1 @@
-﻿
+﻿Console.WriteLine("IoT Device Monitor");
