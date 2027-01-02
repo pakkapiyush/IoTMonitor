@@ -9,8 +9,8 @@ public class Menu
     {
         while (true)
         {
-            Console.WriteLine("\n1 Add  2 View  3 Update status  4 Find by ID  5 Search name");
-            Console.WriteLine("6 Sort by name (insertion)  7 Sort by ID (built-in)  8 Report  0 Exit");
+            Console.WriteLine("\nIoT Monitor Menu:");
+            Console.WriteLine("\n 1. Add\n 2. View\n 3. Update status\n 4. Find by ID\n 5. Search name\n 6. Sort by name (insertion)\n 7. Sort by ID (built-in)\n 8. Report\n 0. Exit");
             string choice = Ask("Choice");
             if (choice == "0") return;
 
