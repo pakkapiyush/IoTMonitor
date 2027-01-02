@@ -2,6 +2,7 @@
 
 namespace IoTMonitor;
 
+// The only states a device can be in
 public enum DeviceStatus { Online, Offline, Maintenance }
 
 // Base class. The attributes let JSON reload the correct subclass.
@@ -10,6 +11,7 @@ public enum DeviceStatus { Online, Offline, Maintenance }
 [JsonDerivedType(typeof(Camera), "camera")]
 public abstract class Device
 {
+    // Encapsulation: values can't be changed freely from outside
     public string Id { get; }
     public string Name { get; }
     public string IpAddress { get; }
@@ -18,6 +20,7 @@ public abstract class Device
 
     protected Device(string id, string name, string ipAddress, DeviceStatus status, DateTime lastUpdated)
     {
+        // Validation: an invalid device can never be created
         if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException("ID is required.");
         if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Name is required.");
         if (!IsValidIp(ipAddress)) throw new ArgumentException("IP must look like 192.168.1.10.");
@@ -30,6 +33,7 @@ public abstract class Device
         LastUpdated = lastUpdated;
     }
 
+    // A valid IP has four numbers from 0 to 255, separated by dots
     public static bool IsValidIp(string? ip)
     {
         string[] parts = (ip ?? "").Split('.');
@@ -37,6 +41,7 @@ public abstract class Device
                parts.All(p => p.All(char.IsAsciiDigit) && byte.TryParse(p, out _));
     }
 
+    // The only way to change status, so the time is always recorded
     public void UpdateStatus(DeviceStatus status)
     {
         Status = status;
@@ -46,9 +51,11 @@ public abstract class Device
     // Each subclass overrides this (polymorphism)
     public abstract string GetDetails();
 
+    // Shared text, so subclasses don't repeat it
     protected string CommonDetails() => $"{Id} | {Name} | {IpAddress} | {Status}";
 }
 
+// Inheritance: each device type reuses everything in Device
 public class Router : Device
 {
     public Router(string id, string name, string ipAddress, DeviceStatus status, DateTime lastUpdated)
