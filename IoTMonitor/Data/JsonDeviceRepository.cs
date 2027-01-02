@@ -18,10 +18,12 @@ public class JsonDeviceRepository : IDeviceRepository
 
     public List<Device> Load()
     {
+        // First run: no file yet, so start with an empty list
         if (!File.Exists(_path)) return new List<Device>();
 
         try
         {
+            // Turn the JSON text back into Router, Sensor and Camera objects
             var devices = JsonSerializer.Deserialize<List<Device>>(File.ReadAllText(_path), Options);
             if (devices == null || devices.Any(d => d == null))
                 throw new JsonException("The file has no valid device list.");
@@ -36,6 +38,7 @@ public class JsonDeviceRepository : IDeviceRepository
         }
     }
 
+    // Overwrite the file with the current device list
     public void Save(List<Device> devices) =>
         File.WriteAllText(_path, JsonSerializer.Serialize(devices, Options));
 }
