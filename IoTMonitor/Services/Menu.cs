@@ -1,5 +1,6 @@
 ﻿namespace IoTMonitor;
 
+// User interface: reads input and shows output; the logic is in DeviceManager
 public class Menu
 {
     private readonly DeviceManager _manager;
@@ -7,6 +8,7 @@ public class Menu
 
     public void Run()
     {
+        // Keep showing the menu until the user chooses 0
         while (true)
         {
             Console.WriteLine("\nIoT Monitor Menu:");
@@ -19,6 +21,7 @@ public class Menu
                 switch (choice)
                 {
                     case "1":
+                        // The factory creates the device, the manager stores it
                         _manager.Add(DeviceFactory.Create(Ask("Type (router/sensor/camera)"),
                             Ask("ID"), Ask("Name"), Ask("IP address")));
                         Console.WriteLine("Device added.");
@@ -29,6 +32,7 @@ public class Menu
                     case "3":
                         string id = Ask("ID");
                         string input = Ask("Status (1 Online, 2 Offline, 3 Maintenance)");
+                        // Accept only 1 to 3; the enum starts at 0, so subtract 1
                         if (!int.TryParse(input, out int number) || number < 1 || number > 3)
                             throw new ArgumentException("Enter 1, 2 or 3.");
                         _manager.UpdateStatus(id, (DeviceStatus)(number - 1));
@@ -41,6 +45,7 @@ public class Menu
                         Show(_manager.SearchByName(Ask("Name contains")));
                         break;
                     case "6":
+                        // Strategy pattern: pass in the sort method to use
                         Show(_manager.Sorted(new InsertionSort(), DeviceManager.CompareByName));
                         break;
                     case "7":
@@ -55,6 +60,7 @@ public class Menu
                         break;
                 }
             }
+            // Show and log expected errors, then return to the menu
             catch (Exception ex) when (ex is ArgumentException or InvalidOperationException
                                        or IOException or UnauthorizedAccessException)
             {
@@ -64,6 +70,7 @@ public class Menu
         }
     }
 
+    // Shows a prompt and returns the trimmed input
     private static string Ask(string prompt)
     {
         Console.Write($"{prompt}: ");
@@ -71,10 +78,10 @@ public class Menu
         return Console.ReadLine()?.Trim() ?? "0";
     }
 
+    // Each device prints its own details (polymorphism)
     private static void Show(IReadOnlyList<Device> devices)
     {
         if (devices.Count == 0) Console.WriteLine("No devices.");
         foreach (Device device in devices) Console.WriteLine(device.GetDetails());
     }
 }
-
